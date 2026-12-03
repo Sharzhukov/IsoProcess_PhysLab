@@ -1,0 +1,22 @@
+# CMake and local builds
+/build/
+/build-*/
+/out/
+/CMakeUserPresets.json
+/compile_commands.json
+
+# Editor and OS files
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Local assistant files
+/.codex/
+/.codex.json
+
+# Local CI artifacts
+/ci-package/
+/ci-artifacts/

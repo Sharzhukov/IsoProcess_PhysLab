@@ -41,6 +41,17 @@ cmake --build build-model --config Debug
 ctest --test-dir build-model -C Debug --output-on-failure --no-tests=error
 ```
 
+## Continuous integration and builds
+
+GitHub Actions runs for pull requests to `main`, new commits on `main`, and
+manual runs from the **Actions** tab. This workflow builds with CMake and runs CTest, including the gas-law model tests.
+For a successful platform job, download its artifact from the run's **Artifacts**
+section: Linux x86-64, macOS Apple Silicon, or Windows x64. Extract the downloaded ZIP,
+then extract the archive it contains and run the executable.
+The archives include the executable, README and license; they are unsigned,
+are retained for 14 days, and do not trigger a public GitHub Release.
+The tests exercise the model without opening a desktop window.
+
 ## 📄 License
 
 **GNU General Public License v3.0 or later** — see [LICENSE](LICENSE) or <https://www.gnu.org/licenses/gpl-3.0.html>.
