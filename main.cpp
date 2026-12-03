@@ -21,6 +21,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <limits>
 
 struct Particle {
     Vector2 pos;
@@ -80,6 +81,17 @@ static void UpdateAndDrawInputBox(InputBox& box, const char* label) {
     DrawText(box.text, static_cast<int>(box.bounds.x + 8), static_cast<int>(box.bounds.y + 8), 16, RAYWHITE);
 }
 
+static bool ParseNumber(const char* text, double& value) {
+    char* end = nullptr;
+    value = std::strtod(text, &end);
+    return end != text && *end == '\0' && std::isfinite(value);
+}
+
+static bool IsWholeInt(double value) {
+    return value >= std::numeric_limits<int>::min()
+        && value <= std::numeric_limits<int>::max() && std::trunc(value) == value;
+}
+
 int main() {
     const int screenW = 1280;
     const int screenH = 830;
@@ -91,6 +103,8 @@ int main() {
     InputBox boxV = { { 360, 295, 95, 32 }, "10.0", false };
     InputBox boxP = { { 470, 295, 95, 32 }, "100.0", false };
     InputBox boxT = { { 580, 295, 95, 32 }, "20.0", false };
+
+    const char* inputError = nullptr;
 
     std::vector<Particle> particles(45);
     for (size_t i = 0; i < particles.size(); i++) {
@@ -218,22 +232,32 @@ int main() {
         UpdateAndDrawInputBox(boxT, "t (Celsius):");
 
         if (DrawButton({ 690, 295, 220, 32 }, "Apply as Initial (V0,P0,T0)")) {
-            int v0 = static_cast<int>(std::atof(boxV.text));
-            int p0 = static_cast<int>(std::atof(boxP.text));
-            int t0 = static_cast<int>(std::atof(boxT.text));
-            sim.SetInitialState(v0, p0, t0);
-            sim.ClearExperimentList();
+            double volume, pressure, temperature;
+            if (ParseNumber(boxV.text, volume) && ParseNumber(boxP.text, pressure)
+                && ParseNumber(boxT.text, temperature) && IsWholeInt(volume)
+                && IsWholeInt(pressure) && IsWholeInt(temperature)
+                && volume > 0 && pressure > 0 && temperature > -273.15) {
+                sim.SetInitialState(static_cast<int>(volume), static_cast<int>(pressure),
+                                    static_cast<int>(temperature));
+                sim.ClearExperimentList();
+                inputError = nullptr;
+            } else {
+                inputError = "Use whole initial values: V and P > 0; t > -273.15 C.";
+            }
         }
 
         if (DrawButton({ 925, 295, 305, 32 }, "+ Add Custom Row to Table", true)) {
-            double v = std::atof(boxV.text);
-            double p = std::atof(boxP.text);
-            double t = std::atof(boxT.text);
-            if (v > 0.0 && p > 0.0) {
-                sim.AddManualExperimentStep(v, p, t);
+            double volume, pressure, temperature;
+            if (ParseNumber(boxV.text, volume) && ParseNumber(boxP.text, pressure)
+                && ParseNumber(boxT.text, temperature)
+                && sim.AddManualExperimentStep(volume, pressure, temperature)) {
                 sim.PrintConsoleReport();
+                inputError = nullptr;
+            } else {
+                inputError = "Enter valid numbers: V and P > 0; t > -273.15 C.";
             }
         }
+        if (inputError) DrawText(inputError, 360, 328, 13, ORANGE);
 
         Rectangle plotRec = { panelX, 342, 410, 465 };
         DrawRectangleRounded(plotRec, 0.04f, 6, Color{ 28, 33, 44, 255 });

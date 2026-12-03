@@ -5,31 +5,41 @@
 ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey.svg)
 ![License](https://img.shields.io/badge/license-GPL--3.0-yellow.svg)
 
-> **Simulator isoprocess for C++17 & GUI RayLib, for Physics lab.**
+A desktop teaching tool for the ideal-gas laws. Choose an isothermal,
+isobaric, or isochoric process, adjust the state, and record a measurement.
+The graph and data table show how pressure, volume, and temperature relate.
 
-## 🛠 Requirements
+## Requirements
 
-| Tool | Minimum version |
-|---|---|
-| CMake | 3.25 |
-| C++ compiler | MSVC 2019+, Clang 12+, GCC 9+ |
-| Ninja | 1.11 *(recommended)* |
-| Git | any |
+- CMake 3.25+, a C++17 compiler, and Git.
+- An internet connection on the first GUI build; CMake fetches Raylib 5.5.
+- On Linux, install the desktop build dependencies listed in the [Raylib Linux guide](https://github.com/raysan5/raylib/wiki/Working-on-GNU-Linux).
+- On macOS, install the Xcode command line tools. On Windows, use a Visual
+  Studio C++ toolchain (run the commands in Developer PowerShell).
 
----
+## Build and run
 
-## 🚀 Build
-
-The project uses **CMake presets** for reproducible builds on all platforms.
-
-### Full OS
-
-```bash
+```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build -j 8
+cmake --build build --config Release --parallel
 ```
 
----
+On Linux and macOS with a single-config generator, run `./build/isoprocess_lab`.
+With the Visual Studio generator, run `.\build\Release\isoprocess_lab.exe`.
+If using Ninja on Windows, run `.\build\isoprocess_lab.exe` instead.
+
+Use a period as the decimal separator. Initial values must be whole numbers;
+the model clamps them to 5–25 L, 40–250 kPa, and −50–100 °C. Manual experiment
+rows allow decimals with positive volume and pressure and temperature strictly
+above absolute zero (−273.15 °C). Recorded simulated pressure may include noise.
+
+## Test the model without Raylib
+
+```sh
+cmake -S . -B build-model -DISOPROCESS_BUILD_GUI=OFF
+cmake --build build-model --config Debug
+ctest --test-dir build-model -C Debug --output-on-failure --no-tests=error
+```
 
 ## 📄 License
 
