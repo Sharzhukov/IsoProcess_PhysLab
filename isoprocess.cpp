@@ -196,7 +196,12 @@ void IsoProcess::RecordExperimentStep(double sensorNoisePercent) {
     CalculateErrors();
 }
 
-void IsoProcess::AddManualExperimentStep(double volumeL, double pressureKPa, double temperC) {
+bool IsoProcess::AddManualExperimentStep(double volumeL, double pressureKPa, double temperC) {
+    if (!std::isfinite(volumeL) || !std::isfinite(pressureKPa) || !std::isfinite(temperC)
+        || volumeL <= 0.0 || pressureKPa <= 0.0 || temperC <= -cnst_K) {
+        return false;
+    }
+
     ExperimentStep t_step{};
     t_step.m_stepIndex = static_cast<unsigned int>(m_experimentList.size() + 1);
     t_step.m_volumeL = volumeL;
@@ -214,8 +219,10 @@ void IsoProcess::AddManualExperimentStep(double volumeL, double pressureKPa, dou
         t_step.m_constInvariant = t_step.m_pressureKPa / t_step.m_temperK;
     }
 
+    if (!std::isfinite(t_step.m_constInvariant)) return false;
     m_experimentList.push_back(t_step);
     CalculateErrors();
+    return true;
 }
 
 

@@ -112,7 +112,7 @@ public:
     PairIsoProcess ChangesState(double deltaValue, IsoProcessType isoProcessType);
     void ApplySliderValue(double newPrimaryValue);
 
-    void AddManualExperimentStep(double volumeL, double pressureKPa, double temperC);
+    bool AddManualExperimentStep(double volumeL, double pressureKPa, double temperC);
     void RecordExperimentStep(double sensorNoisePercent = 0.4);
     void CalculateErrors();
     void ClearExperimentList();
